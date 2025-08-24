@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>سیستم احراز هویت</title>
+    <link rel="stylesheet" href="{% static 'css/authentications.css' %}" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="logo">
+        <h1>🔐 سیستم احراز هویت</h1>
+        <p>ورود و ثبت‌نام آسان و امن</p>
+      </div>
+
+      <!-- صفحه شروع -->
+      <div id="start-page" class="page active">
+        <h2 style="text-align: center; margin-bottom: 30px; color: #333">
+          خوش آمدید
+        </h2>
+        <p style="text-align: center; color: #666; margin-bottom: 30px">
+          برای شروع یکی از گزینه‌های زیر را انتخاب کنید:
+        </p>
+
+        <button class="btn" onclick="showPage('register-page')">
+          📱 ثبت‌نام جدید
+        </button>
+
+        <button class="btn btn-secondary" onclick="showPage('login-page')">
+          🔑 ورود به حساب
+        </button>
+
+        <button
+          class="btn btn-secondary"
+          onclick="showPage('forgot-password-page')"
+        >
+          🔄 بازیابی رمز عبور
+        </button>
+      </div>
+
+      <!-- صفحه انتخاب نوع ورود -->
+      <div id="login-page" class="page">
+        <h2 style="text-align: center; margin-bottom: 30px; color: #333">
+          نحوه ورود را انتخاب کنید
+        </h2>
+
+        <div class="login-options">
+          <div class="login-option" onclick="selectLoginType('password')">
+            <i>🔑</i>
+            <strong>ورود با رمز عبور</strong>
+            <p style="font-size: 12px; margin-top: 5px; color: #666">
+              سریع و آسان
+            </p>
+          </div>
+
+          <div class="login-option" onclick="selectLoginType('otp')">
+            <i>📱</i>
+            <strong>ورود با پیامک</strong>
+            <p style="font-size: 12px; margin-top: 5px; color: #666">امن‌تر</p>
+          </div>
+        </div>
+
+        <button class="btn btn-secondary" onclick="showPage('start-page')">
+          ↩️ بازگشت
+        </button>
+      </div>
+
+
+
+
+
+
+
+
+
+      <!-- صفحه داشبورد -->
+      <div id="dashboard-page" class="page">
+        <h2 style="text-align: center; margin-bottom: 30px; color: #333">
+          داشبورد کاربری
+        </h2>
+
+        <div id="dashboard-alert"></div>
+
+        <div class="user-info" id="user-info">
+          <!-- اطلاعات کاربر اینجا نمایش داده می‌شود -->
+        </div>
+
+        <button class="btn" onclick="showPage('edit-profile-page')">
+          ✏️ ویرایش پروفایل
+        </button>
+
+        <button
+          class="btn btn-secondary"
+          onclick="showPage('change-password-page')"
+        >
+          🔐 تغییر رمز عبور
+        </button>
+
+        <button class="btn btn-danger" onclick="logout()">🚪 خروج</button>
+      </div>
+
+
+
+      <!-- صفحه تغییر رمز عبور -->
+      <div id="change-password-page" class="page">
+        <h2 style="text-align: center; margin-bottom: 30px; color: #333">
+          تغییر رمز عبور
+        </h2>
+
+        <div id="change-password-alert"></div>
+
+        <form id="change-password-form">
+          <div class="form-group">
+            <label for="old-password">رمز عبور فعلی:</label>
+            <input
+              type="password"
+              id="old-password"
+              placeholder="رمز عبور فعلی"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="change-new-password">رمز عبور جدید:</label>
+            <input
+              type="password"
+              id="change-new-password"
+              placeholder="حداقل 8 کاراکتر"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="change-new-password-confirm"
+              >تکرار رمز عبور جدید:</label
+            >
+            <input
+              type="password"
+              id="change-new-password-confirm"
+              placeholder="رمز عبور را مجدداً وارد کنید"
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn">🔐 تغییر رمز عبور</button>
+
+          <button
+            type="button"
+            class="btn btn-secondary"
+            onclick="showPage('dashboard-page')"
+          >
+            ↩️ بازگشت
+          </button>
+        </form>
+      </div>
+    </div>
+  </body>
+  <script src="{% static 'js/authentications.js' %}"></script>
+
+</html>

@@ -1,10 +1,84 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
-</head>
-<body>
-$END$
-</body>
+{% load static %}
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>سیستم احراز هویت</title>
+    <link rel="stylesheet" href="{% static 'css/authentications.css' %}" />
+  </head>
+
+  <!-- صفحه ورود با OTP -->
+  <div id="otp-login-page" class="page">
+    <h2 style="text-align: center; margin-bottom: 30px; color: #333">
+      ورود با پیامک
+    </h2>
+
+    <div id="otp-login-alert"></div>
+
+    <form id="otp-login-form">
+      <div class="form-group">
+        <label for="otp-login-phone">شماره تلفن:</label>
+        <input
+          type="tel"
+          id="otp-login-phone"
+          placeholder="09123456789"
+          maxlength="11"
+          required
+        />
+      </div>
+
+      <button type="submit" class="btn">📱 ارسال کد ورود</button>
+
+      <button
+        type="button"
+        class="btn btn-secondary"
+        onclick="showPage('login-page')"
+      >
+        ↩️ بازگشت
+      </button>
+    </form>
+  </div>
+
+  <!-- صفحه تایید OTP ورود -->
+  <div id="verify-login-otp-page" class="page">
+    <h2 style="text-align: center; margin-bottom: 30px; color: #333">
+      تایید کد ورود
+    </h2>
+
+    <div id="verify-login-alert"></div>
+
+    <p style="text-align: center; color: #666; margin-bottom: 20px">
+      کد ورود به شماره <strong id="login-phone-display"></strong> ارسال شد
+    </p>
+
+    <div class="timer" id="login-timer-display"></div>
+
+    <form id="verify-login-form">
+      <div class="form-group">
+        <label for="verify-login-code">کد ورود:</label>
+        <input
+          type="text"
+          id="verify-login-code"
+          placeholder="123456"
+          maxlength="6"
+          required
+        />
+      </div>
+
+      <button type="submit" class="btn">🔑 ورود</button>
+
+      <button
+        type="button"
+        class="btn btn-secondary"
+        id="resend-login-btn"
+        onclick="resendLoginOTP()"
+        disabled
+      >
+        📱 ارسال مجدد
+      </button>
+    </form>
+  </div>
+
+  <script src="{% static 'js/authentications.js' %}"></script>
 </html>
