@@ -6,7 +6,7 @@ from django.core.cache import cache
 from datetime import timedelta
 import random
 import string
-from .models import OTPCode, User, LoginAttempt
+from .models import OTPCode, User, LoginAttempt, UserProfile
 
 
 class OTPService:
@@ -228,19 +228,18 @@ class AuthenticationService:
 
 class ProfileService:
     """سرویس مدیریت پروفایل کاربر"""
-    
+
     @staticmethod
     def get_user_profile(user):
-        """دریافت اطلاعات پروفایل کاربر"""
-        
-        # ایجاد پروفایل در صورت عدم وجود
-        profile, created = user.profile.get_or_create(user=user)
-        
+        """دریافت یا ایجاد پروفایل کاربر"""
+
+        profile, created = UserProfile.objects.get_or_create(user=user)
+
         if created:
             print(f"\n📋 پروفایل جدید برای {user.phone_number} ایجاد شد")
-        
+
         return profile
-    
+    # Ar20ar20ar@
     @staticmethod
     def update_user_profile(user, **data):
         """بروزرسانی اطلاعات پروفایل کاربر"""
