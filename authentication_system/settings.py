@@ -1,5 +1,3 @@
-# authentication_system/settings.py
-
 import os
 from pathlib import Path
 from datetime import timedelta
@@ -43,7 +41,7 @@ ROOT_URLCONF = 'authentication_system.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / "templates"],  # 👈 این باید باشه
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -55,6 +53,7 @@ TEMPLATES = [
         },
     },
 ]
+
 
 WSGI_APPLICATION = 'authentication_system.wsgi.application'
 
@@ -91,9 +90,14 @@ TIME_ZONE = 'Asia/Tehran'
 USE_I18N = True
 USE_TZ = True
 
-# Static files
-STATIC_URL = 'static/'
+BASE_DIR = Path(__file__).resolve().parent.parent
 
+STATIC_URL = '/static/'
+STATICFILES_DIRS = [
+    BASE_DIR / "static",  # مسیر پوشه static در پروژه
+]
+# مسیر پوشه ای که collectstatic فایل‌ها را توش می‌ریزه
+STATIC_ROOT = BASE_DIR / "staticfiles"  # میتونه هر اسم و مسیر دلخواه باشه
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Custom User Model
