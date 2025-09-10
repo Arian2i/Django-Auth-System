@@ -177,8 +177,8 @@ class OTPCodeAdmin(admin.ModelAdmin):
     def is_expired_status(self, obj):
         """وضعیت انقضای کد"""
         if obj.is_expired():
-            return '❌ منقضی شده'
-        return '✅ معتبر'
+            return ' منقضی شده'
+        return ' معتبر'
     is_expired_status.short_description = 'وضعیت انقضا'
     
     def remaining_time_display(self, obj):
@@ -236,8 +236,8 @@ class LoginAttemptAdmin(admin.ModelAdmin):
     def success_status(self, obj):
         """وضعیت موفقیت تلاش"""
         if obj.success:
-            return '✅ موفق'
-        return '❌ ناموفق'
+            return ' موفق'
+        return ' ناموفق'
     success_status.short_description = 'وضعیت'
     
     actions = ['delete_old_attempts']
