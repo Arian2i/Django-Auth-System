@@ -1,5 +1,3 @@
-# accounts/middleware.py
-
 from django.http import JsonResponse
 from django.core.cache import cache
 from django.utils.deprecation import MiddlewareMixin
@@ -8,7 +6,7 @@ import json
 
 
 class RateLimitMiddleware(MiddlewareMixin):
-    """میدل‌ور محدودسازی نرخ درخواست"""
+    """ محدودسازی نرخ درخواست"""
     
     # مسیرهایی که نیاز به محدودسازی دارند
     RATE_LIMITED_PATHS = [
@@ -32,14 +30,14 @@ class RateLimitMiddleware(MiddlewareMixin):
         # کلید منحصر به فرد برای هر کلاینت
         cache_key = f"rate_limit_{ip_address}_{hash(user_agent)}"
         
-        # تنظیمات محدودیت (10 درخواست در 5 دقیقه)
+        
         limit = 10
         window = 300  # 5 minutes
         
         # دریافت تعداد درخواست‌های فعلی
         current_requests = cache.get(cache_key, 0)
         
-        # بررسی محدودیت
+        # چک کردن محدودیتهت
         if current_requests >= limit:
             return JsonResponse({
                 'success': False,
@@ -59,7 +57,7 @@ class RateLimitMiddleware(MiddlewareMixin):
 
 
 class SecurityHeadersMiddleware(MiddlewareMixin):
-    """میدل‌ور اضافه کردن هدرهای امنیتی"""
+    """ اضافه کردن هدرهای امنیتی"""
     
     def process_response(self, request, response):
         """اضافه کردن هدرهای امنیتی"""
@@ -80,7 +78,7 @@ class SecurityHeadersMiddleware(MiddlewareMixin):
 
 
 class RequestLoggingMiddleware(MiddlewareMixin):
-    """میدل‌ور لاگ کردن درخواست‌ها"""
+    """ لاگ کردن درخواست‌ها"""
     
     def process_request(self, request):
         """لاگ کردن درخواست‌های ورودی"""
@@ -90,10 +88,10 @@ class RequestLoggingMiddleware(MiddlewareMixin):
             ip_address = SecurityService.get_client_ip(request)
             user_agent = SecurityService.get_user_agent(request)
             
-            print(f"\n🔍 درخواست جدید:")
-            print(f"📍 مسیر: {request.method} {request.path}")
-            print(f"🌐 IP: {ip_address}")
-            print(f"🔧 User Agent: {user_agent[:100]}...")
+            print(f"\n درخواست جدید:")
+            print(f" مسیر: {request.method} {request.path}")
+            print(f" IP: {ip_address}")
+            print(f" User Agent: {user_agent[:100]}...")
             
             # لاگ کردن داده‌های POST (بدون رمز عبور)
             if request.method == 'POST':
@@ -104,7 +102,7 @@ class RequestLoggingMiddleware(MiddlewareMixin):
                     for field in sensitive_fields:
                         if field in data:
                             data[field] = '***'
-                    print(f"📋 داده‌ها: {data}")
+                    print(f" داده‌ها: {data}")
                 except:
                     pass
             
@@ -114,14 +112,14 @@ class RequestLoggingMiddleware(MiddlewareMixin):
         """لاگ کردن پاسخ‌ها"""
         
         if request.path.startswith('/api/auth/'):
-            print(f"✅ پاسخ: {response.status_code}")
+            print(f" پاسخ: {response.status_code}")
             print("-" * 50)
             
         return response
 
 
 class CORSMiddleware(MiddlewareMixin):
-    """میدل‌ور CORS سفارشی"""
+    """ CORS سفارشی"""
     
     def process_response(self, request, response):
         """اضافه کردن هدرهای CORS"""
