@@ -30,7 +30,7 @@ class PhoneNumberSerializer(serializers.Serializer):
 
 
 class SendOTPSerializer(PhoneNumberSerializer):
-    """سریالایزر برای ارسال کد تایید"""
+    """  ارسال کد تایید"""
     
     otp_type = serializers.ChoiceField(
         choices=['register', 'login', 'password_reset'],
@@ -42,7 +42,7 @@ class SendOTPSerializer(PhoneNumberSerializer):
 
 
 class VerifyOTPSerializer(PhoneNumberSerializer):
-    """سریالایزر برای تایید کد OTP"""
+    """  تایید کد OTP"""
     
     code = serializers.CharField(
         max_length=6,
@@ -60,13 +60,11 @@ class VerifyOTPSerializer(PhoneNumberSerializer):
     )
     
     def validate_code(self, value):
-        """اعتبارسنجی کد تایید"""
         if not value.isdigit():
             raise serializers.ValidationError('کد تایید باید فقط شامل عدد باشد')
         return value
     
     def validate(self, attrs):
-        """اعتبارسنجی کلی"""
         phone_number = attrs.get('phone_number')
         code = attrs.get('code')
         otp_type = attrs.get('otp_type')
@@ -83,19 +81,16 @@ class VerifyOTPSerializer(PhoneNumberSerializer):
                 'code': 'کد تایید یافت نشد یا منقضی شده است'
             })
         
-        # بررسی انقضا
         if otp.is_expired():
             raise serializers.ValidationError({
                 'code': 'کد تایید منقضی شده است'
             })
         
-        # بررسی تعداد تلاش
         if otp.attempts >= 3:
             raise serializers.ValidationError({
                 'code': 'تعداد تلاش‌های مجاز تمام شده است. کد جدید درخواست کنید'
             })
         
-        # بررسی صحت کد
         if otp.code != code:
             otp.increment_attempts()
             remaining_attempts = 3 - otp.attempts
@@ -148,7 +143,6 @@ class CompleteProfileSerializer(serializers.Serializer):
     )
     
     def validate_first_name(self, value):
-        """اعتبارسنجی نام"""
         if not value.strip():
             raise serializers.ValidationError('نام نمی‌تواند خالی باشد')
         if not re.match(r'^[آ-یa-zA-Z\s]+$', value):
@@ -156,7 +150,6 @@ class CompleteProfileSerializer(serializers.Serializer):
         return value.strip()
     
     def validate_last_name(self, value):
-        """اعتبارسنجی نام خانوادگی"""
         if not value.strip():
             raise serializers.ValidationError('نام خانوادگی نمی‌تواند خالی باشد')
         if not re.match(r'^[آ-یa-zA-Z\s]+$', value):
@@ -164,7 +157,6 @@ class CompleteProfileSerializer(serializers.Serializer):
         return value.strip()
     
     def validate_password(self, value):
-        """اعتبارسنجی رمز عبور"""
         try:
             validate_password(value)
         except ValidationError as e:
@@ -172,7 +164,6 @@ class CompleteProfileSerializer(serializers.Serializer):
         return value
     
     def validate(self, attrs):
-        """بررسی تطابق رمز عبور"""
         if attrs['password'] != attrs['password_confirm']:
             raise serializers.ValidationError({
                 'password_confirm': 'رمز عبور و تکرار آن باید یکسان باشند'
@@ -194,13 +185,11 @@ class PasswordLoginSerializer(serializers.Serializer):
     )
     
     def validate_phone_number(self, value):
-        """اعتبارسنجی شماره تلفن"""
         if not re.match(r'^09\d{9}$', value):
             raise serializers.ValidationError('شماره تلفن باید به فرمت 09123456789 باشد')
         return value
     
     def validate(self, attrs):
-        """اعتبارسنجی اطلاعات ورود"""
         phone_number = attrs.get('phone_number')
         password = attrs.get('password')
         
@@ -215,15 +204,12 @@ class PasswordLoginSerializer(serializers.Serializer):
                 'phone_number': 'کاربری با این شماره تلفن یافت نشد'
             })
         
-        # بررسی فعال بودن کاربر
         if not user.is_active:
             raise serializers.ValidationError('حساب کاربری غیرفعال است')
         
-        # بررسی تایید شماره تلفن
         if not user.is_verified:
             raise serializers.ValidationError('شماره تلفن تایید نشده است')
         
-        # بررسی رمز عبور
         if not user.check_password(password):
             raise serializers.ValidationError({
                 'password': 'رمز عبور اشتباه است'
@@ -234,7 +220,7 @@ class PasswordLoginSerializer(serializers.Serializer):
 
 
 class ResetPasswordSerializer(serializers.Serializer):
-    """سریالایزر برای تنظیم رمز عبور جدید"""
+    """ تنظیم رمز عبور جدید"""
     
     password = serializers.CharField(
         write_only=True,
@@ -253,7 +239,6 @@ class ResetPasswordSerializer(serializers.Serializer):
     )
     
     def validate_password(self, value):
-        """اعتبارسنجی رمز عبور"""
         try:
             validate_password(value)
         except ValidationError as e:
@@ -261,7 +246,6 @@ class ResetPasswordSerializer(serializers.Serializer):
         return value
     
     def validate(self, attrs):
-        """بررسی تطابق رمز عبور"""
         if attrs['password'] != attrs['password_confirm']:
             raise serializers.ValidationError({
                 'password_confirm': 'رمز عبور و تکرار آن باید یکسان باشند'
@@ -270,7 +254,7 @@ class ResetPasswordSerializer(serializers.Serializer):
 
 
 class UserProfileSerializer(serializers.ModelSerializer):
-    """سریالایزر برای نمایش اطلاعات کاربر"""
+    """ نمایش اطلاعات کاربر"""
     
     full_name = serializers.ReadOnlyField(source='get_full_name')
     profile_complete = serializers.ReadOnlyField(source='is_profile_complete')
@@ -286,7 +270,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
 
 
 class UpdateProfileSerializer(serializers.ModelSerializer):
-    """سریالایزر برای ویرایش اطلاعات کاربر"""
+    """ ویرایش اطلاعات کاربر"""
     
     class Meta:
         model = User
@@ -302,7 +286,6 @@ class UpdateProfileSerializer(serializers.ModelSerializer):
         return value.strip() if value else value
     
     def validate_last_name(self, value):
-        """اعتبارسنجی نام خانوادگی"""
         if value and not value.strip():
             raise serializers.ValidationError('نام خانوادگی نمی‌تواند خالی باشد')
         if value and not re.match(r'^[آ-یa-zA-Z\s]+', value):
@@ -310,7 +293,6 @@ class UpdateProfileSerializer(serializers.ModelSerializer):
         return value.strip() if value else value
     
     def validate_email(self, value):
-        """اعتبارسنجی ایمیل"""
         if value:
             # بررسی تکراری نبودن ایمیل
             if User.objects.exclude(id=self.instance.id if self.instance else None).filter(email=value).exists():
@@ -319,7 +301,7 @@ class UpdateProfileSerializer(serializers.ModelSerializer):
 
 
 class ChangePasswordSerializer(serializers.Serializer):
-    """سریالایزر برای تغییر رمز عبور"""
+    """تغییر رمز عبور"""
     
     old_password = serializers.CharField(
         write_only=True,
@@ -346,14 +328,12 @@ class ChangePasswordSerializer(serializers.Serializer):
     )
     
     def validate_old_password(self, value):
-        """اعتبارسنجی رمز عبور فعلی"""
         user = self.context['request'].user
         if not user.check_password(value):
             raise serializers.ValidationError('رمز عبور فعلی اشتباه است')
         return value
     
     def validate_new_password(self, value):
-        """اعتبارسنجی رمز عبور جدید"""
         try:
             validate_password(value, user=self.context['request'].user)
         except ValidationError as e:
@@ -361,7 +341,6 @@ class ChangePasswordSerializer(serializers.Serializer):
         return value
     
     def validate(self, attrs):
-        """بررسی تطابق رمز عبور جدید"""
         if attrs['new_password'] != attrs['new_password_confirm']:
             raise serializers.ValidationError({
                 'new_password_confirm': 'رمز عبور جدید و تکرار آن باید یکسان باشند'
@@ -376,7 +355,7 @@ class ChangePasswordSerializer(serializers.Serializer):
 
 
 class UserProfileDetailSerializer(serializers.ModelSerializer):
-    """سریالایزر جزئیات پروفایل کاربر"""
+    """ جزئیات پروفایل کاربر"""
     
     user_info = UserProfileSerializer(source='user', read_only=True)
     
@@ -389,7 +368,6 @@ class UserProfileDetailSerializer(serializers.ModelSerializer):
         read_only_fields = ['created_at', 'updated_at']
     
     def validate_national_code(self, value):
-        """اعتبارسنجی کد ملی"""
         if value:
             if len(value) != 10 or not value.isdigit():
                 raise serializers.ValidationError('کد ملی باید 10 رقم باشد')
