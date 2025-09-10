@@ -1,0 +1,71 @@
+# ========================
+# Python
+# ========================
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+*.so
+
+# ========================
+# Django
+# ========================
+*.log
+*.pot
+*.py[cod]
+*.sqlite3
+db.sqlite3
+media/
+staticfiles/
+.env
+venv/
+ENV/
+env/
+*.env
+
+# ========================
+# IDEs / Editors
+# ========================
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.iml
+
+# ========================
+# OS generated files
+# ========================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ========================
+# Node / Frontend (if exists)
+# ========================
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# ========================
+# Coverage / Test / Build
+# ========================
+.coverage
+htmlcov/
+.tox/
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+*.pytest_cache/
+.pytest_cache/
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# ========================
+# Misc
+# ========================
+*.bak
+*.swp
+*.tmp
