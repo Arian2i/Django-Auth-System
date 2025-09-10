@@ -5,27 +5,6 @@ from django.contrib.auth.decorators import login_required
 def frontend_auth(request):
     """صفحه فرانت‌اند احراز هویت"""
     return render(request, 'auth/frontend.html')
-def login_view(request):
-    return render(request, 'auth/login.html')
-
-def login_otp_view(request):
-    return render(request, 'auth/login_otp.html')
-
-def register_view(request):
-    return render(request, 'auth/register.html')
-
-# صفحات نیازمند لاگین
-@login_required
-def profile_view(request):
-    return render(request, 'auth/profile.html')
-
-@login_required
-def update_profile_view(request):
-    return render(request, 'auth/updateprofile.html')
-
-@login_required
-def change_password_view(request):
-    return render(request, 'auth/changepassword.html')
 
 def api_docs(request):
     """مستندات API"""
