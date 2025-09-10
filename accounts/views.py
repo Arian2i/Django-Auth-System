@@ -91,7 +91,7 @@ class SendOTPView(BaseAPIView):
                 except User.DoesNotExist:
                     return self.error_response('کاربری با این شماره تلفن یافت نشد')
             
-            # تولید و ارسال کد OTP
+            # تولید و ارسال کد 
             otp = OTPService.generate_otp(phone_number, otp_type)
             
             return self.success_response(
@@ -135,10 +135,9 @@ class VerifyOTPView(BaseAPIView):
         otp_type = serializer.validated_data.get('otp_type', 'register')
         
         try:
-            # تایید کد OTP
+            # تایید کد 
             otp = OTPService.verify_otp(phone_number, code, otp_type)
             
-            # بر اساس نوع OTP عمل مناسب انجام دهید
             if otp_type == 'register':
                 user = AuthenticationService.verify_phone_number(phone_number)
                 
@@ -156,14 +155,13 @@ class VerifyOTPView(BaseAPIView):
                 user = User.objects.get(phone_number=phone_number)
                 client_info = self.get_client_info()
                 
-                # ورود کاربر
                 AuthenticationService.login_user(
                     phone_number, 
                     ip_address=client_info['ip_address'],
                     user_agent=client_info['user_agent']
                 )
                 
-                # تولید JWT Token
+                #  JWT Token
                 refresh = RefreshToken.for_user(user)
                 access_token = refresh.access_token
                 
@@ -214,7 +212,6 @@ class CompleteProfileView(BaseAPIView):
                 'data': None
             }, status=status.HTTP_422_UNPROCESSABLE_ENTITY)
         
-        # دریافت شماره تلفن از session یا request
         phone_number = request.data.get('phone_number')
         if not phone_number:
             return self.error_response('شماره تلفن اجباری است')
@@ -234,7 +231,7 @@ class CompleteProfileView(BaseAPIView):
                 serializer.validated_data['password']
             )
             
-            # تولید JWT Token
+            #  JWT Token
             refresh = RefreshToken.for_user(user)
             access_token = refresh.access_token
             
@@ -288,7 +285,6 @@ class PasswordLoginView(BaseAPIView):
             )
         
         try:
-            # ورود کاربر
             user = AuthenticationService.login_user(
                 phone_number, 
                 password,
@@ -296,7 +292,6 @@ class PasswordLoginView(BaseAPIView):
                 client_info['user_agent']
             )
             
-            # تولید JWT Token
             refresh = RefreshToken.for_user(user)
             access_token = refresh.access_token
             
@@ -327,9 +322,7 @@ class ResetPasswordView(BaseAPIView):
     permission_classes = [permissions.AllowAny]
     
     def post(self, request):
-        # دو مرحله: ارسال OTP و تنظیم رمز جدید
         
-        # مرحله 1: ارسال کد تایید (شماره تلفن)
         if 'phone_number' in request.data and 'password' not in request.data:
             phone_serializer = PhoneNumberSerializer(data=request.data)
             
@@ -342,10 +335,8 @@ class ResetPasswordView(BaseAPIView):
             phone_number = phone_serializer.validated_data['phone_number']
             
             try:
-                # بررسی وجود کاربر
                 user = User.objects.get(phone_number=phone_number, is_verified=True)
                 
-                # ارسال کد OTP
                 otp = OTPService.generate_otp(phone_number, 'password_reset')
                 
                 return self.success_response(
@@ -361,7 +352,7 @@ class ResetPasswordView(BaseAPIView):
             except ValueError as e:
                 return self.error_response(str(e))
         
-        # مرحله 2: تنظیم رمز جدید (شماره تلفن + کد + رمز جدید)
+        #  تنظیم رمز جدید (شماره تلفن + کد + رمز جدید)
         elif all(key in request.data for key in ['phone_number', 'code', 'password']):
             verify_serializer = VerifyOTPSerializer(data={
                 'phone_number': request.data['phone_number'],
@@ -392,10 +383,10 @@ class ResetPasswordView(BaseAPIView):
                 code = verify_serializer.validated_data['code']
                 new_password = password_serializer.validated_data['password']
                 
-                # تایید کد OTP
+  
                 OTPService.verify_otp(phone_number, code, 'password_reset')
                 
-                # تنظیم رمز جدید
+ 
                 user = AuthenticationService.reset_password(phone_number, new_password)
                 
                 return self.success_response(
@@ -451,12 +442,10 @@ class UserProfileView(BaseAPIView):
 
 
 class UpdateProfileView(BaseAPIView):
-    """ویرایش پروفایل کاربر"""
     
     permission_classes = [permissions.IsAuthenticated]
     
     def put(self, request):
-        """ویرایش اطلاعات کاربر"""
         serializer = UpdateProfileSerializer(request.user, data=request.data, partial=True)
         
         if not serializer.is_valid():
@@ -483,7 +472,6 @@ class UpdateProfileView(BaseAPIView):
 
 
 class ChangePasswordView(BaseAPIView):
-    """تغییر رمز عبور"""
     
     permission_classes = [permissions.IsAuthenticated]
     
@@ -522,7 +510,6 @@ class ChangePasswordView(BaseAPIView):
 
 
 class LogoutView(BaseAPIView):
-    """خروج از سیستم"""
     
     permission_classes = [permissions.IsAuthenticated]
     
@@ -552,16 +539,13 @@ class LogoutView(BaseAPIView):
 
 
 class UserStatsView(BaseAPIView):
-    """آمار کاربر"""
     
     permission_classes = [permissions.IsAuthenticated]
     
     def get(self, request):
-        """دریافت آمار کاربر"""
         try:
             user = request.user
             
-            # آخرین تلاش‌های ورود
             recent_logins = user.loginattempt_set.filter(success=True).order_by('-attempt_time')[:5]
             
             stats = {
