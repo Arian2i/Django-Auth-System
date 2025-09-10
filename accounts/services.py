@@ -1,5 +1,3 @@
-# accounts/services.py
-
 from django.conf import settings
 from django.utils import timezone
 from django.core.cache import cache
@@ -43,12 +41,12 @@ class OTPService:
         # تنظیم محدودیت زمانی
         cache.set(cache_key, True, settings.OTP_RATE_LIMIT_TIME)
         
-        # چاپ کد در ترمینال (موقتی)
+        # چاپ کد در ترمینال
         print(f"\n{'='*50}")
-        print(f"📱 کد تایید برای {phone_number}")
-        print(f"🔢 کد: {code}")
-        print(f"⏰ زمان انقضا: {expires_at}")
-        print(f"📋 نوع: {otp.get_otp_type_display()}")
+        print(f" کد تایید برای {phone_number}")
+        print(f" کد: {code}")
+        print(f" زمان انقضا: {expires_at}")
+        print(f" نوع: {otp.get_otp_type_display()}")
         print(f"{'='*50}\n")
         
         return otp
@@ -83,7 +81,7 @@ class OTPService:
         # علامت‌گذاری کد به عنوان استفاده شده
         otp.mark_as_used()
         
-        print(f"\n✅ کد تایید {code} برای {phone_number} با موفقیت تایید شد")
+        print(f"\n کد تایید {code} برای {phone_number} با موفقیت تایید شد")
         
         return otp
 
@@ -110,7 +108,7 @@ class AuthenticationService:
             is_verified=False
         )
         
-        print(f"\n📝 کاربر جدید با شماره {phone_number} ایجاد شد")
+        print(f"\n کاربر جدید با شماره {phone_number} ایجاد شد")
         
         return user
     
@@ -124,7 +122,7 @@ class AuthenticationService:
         user.profile_completed = True
         user.save()
         
-        print(f"\n✅ پروفایل کاربر {user.phone_number} تکمیل شد")
+        print(f"\n پروفایل کاربر {user.phone_number} تکمیل شد")
         
         return user
     
@@ -137,7 +135,7 @@ class AuthenticationService:
             user.is_verified = True
             user.save()
             
-            print(f"\n✅ شماره تلفن {phone_number} تایید شد")
+            print(f"\n شماره تلفن {phone_number} تایید شد")
             
             return user
         except User.DoesNotExist:
@@ -182,7 +180,7 @@ class AuthenticationService:
             )
             raise ValueError('شماره تلفن تایید نشده است')
         
-        # در صورت وجود رمز عبور، بررسی آن
+        # در صورت وجود رمز عبور بررسی آن
         if password:
             if not user.check_password(password):
                 LoginAttempt.objects.create(
@@ -206,7 +204,7 @@ class AuthenticationService:
             success=True
         )
         
-        print(f"\n🎉 کاربر {user.get_full_name()} با موفقیت وارد شد")
+        print(f"\n کاربر {user.get_full_name()} با موفقیت وارد شد")
         
         return user
     
@@ -219,7 +217,7 @@ class AuthenticationService:
             user.set_password(new_password)
             user.save()
             
-            print(f"\n🔐 رمز عبور کاربر {phone_number} بازیابی شد")
+            print(f"\nرمز عبور کاربر {phone_number} بازیابی شد")
             
             return user
         except User.DoesNotExist:
@@ -236,7 +234,7 @@ class ProfileService:
         profile, created = UserProfile.objects.get_or_create(user=user)
 
         if created:
-            print(f"\n📋 پروفایل جدید برای {user.phone_number} ایجاد شد")
+            print(f"\n پروفایل جدید برای {user.phone_number} ایجاد شد")
 
         return profile
     # Ar20ar20ar@
@@ -251,7 +249,7 @@ class ProfileService:
         
         user.save()
         
-        print(f"\n📝 پروفایل کاربر {user.phone_number} بروزرسانی شد")
+        print(f"\n پروفایل کاربر {user.phone_number} بروزرسانی شد")
         
         return user
     
@@ -265,7 +263,7 @@ class ProfileService:
         user.set_password(new_password)
         user.save()
         
-        print(f"\n🔐 رمز عبور کاربر {user.phone_number} تغییر یافت")
+        print(f"\n رمز عبور کاربر {user.phone_number} تغییر یافت")
         
         return user
 
